@@ -14,7 +14,62 @@ export type Database = {
   }
   public: {
     Tables: {
-      [_ in never]: never
+      audios: {
+        Row: {
+          audio_url: string
+          created_at: string
+          duracao: number | null
+          id: string
+          personagem_id: string
+          titulo: string
+        }
+        Insert: {
+          audio_url: string
+          created_at?: string
+          duracao?: number | null
+          id?: string
+          personagem_id: string
+          titulo: string
+        }
+        Update: {
+          audio_url?: string
+          created_at?: string
+          duracao?: number | null
+          id?: string
+          personagem_id?: string
+          titulo?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "audios_personagem_id_fkey"
+            columns: ["personagem_id"]
+            isOneToOne: false
+            referencedRelation: "personagens"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      personagens: {
+        Row: {
+          created_at: string
+          id: string
+          imagem_url: string | null
+          nome: string
+        }
+        Insert: {
+          created_at?: string
+          id?: string
+          imagem_url?: string | null
+          nome: string
+        }
+        Update: {
+          created_at?: string
+          id?: string
+          imagem_url?: string | null
+          nome?: string
+        }
+        Relationships: []
+      }
     }
     Views: {
       [_ in never]: never
