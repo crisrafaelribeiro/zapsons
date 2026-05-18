@@ -20,7 +20,9 @@ export type Database = {
           created_at: string
           duracao: number | null
           id: string
+          last_played_at: string | null
           personagem_id: string
+          play_count: number
           titulo: string
         }
         Insert: {
@@ -28,7 +30,9 @@ export type Database = {
           created_at?: string
           duracao?: number | null
           id?: string
+          last_played_at?: string | null
           personagem_id: string
+          play_count?: number
           titulo: string
         }
         Update: {
@@ -36,7 +40,9 @@ export type Database = {
           created_at?: string
           duracao?: number | null
           id?: string
+          last_played_at?: string | null
           personagem_id?: string
+          play_count?: number
           titulo?: string
         }
         Relationships: [
@@ -75,7 +81,7 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
-      [_ in never]: never
+      increment_audio_play: { Args: { audio_id: string }; Returns: undefined }
     }
     Enums: {
       [_ in never]: never
