@@ -1,12 +1,19 @@
 import { Link } from "@tanstack/react-router";
 import { Heart, Home, Plus, Search } from "lucide-react";
 
-const items = [
+type NavItem = {
+  to: "/" | "/buscar" | "/upload" | "/favoritos";
+  label: string;
+  icon: typeof Home;
+  primary?: boolean;
+};
+
+const items: NavItem[] = [
   { to: "/", label: "Início", icon: Home },
   { to: "/buscar", label: "Buscar", icon: Search },
   { to: "/upload", label: "Enviar", icon: Plus, primary: true },
   { to: "/favoritos", label: "Favoritos", icon: Heart },
-] as const;
+];
 
 export function BottomNav() {
   return (
