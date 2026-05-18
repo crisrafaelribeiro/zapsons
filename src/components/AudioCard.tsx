@@ -1,9 +1,10 @@
 import { Heart, Pause, Play, Share2 } from "lucide-react";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { toast } from "sonner";
 import { useAudioPlayer } from "@/hooks/use-audio-player";
 import { formatDuration } from "@/lib/format";
 import { isFavorite, toggleFavorite } from "@/lib/favorites";
+import { supabase } from "@/integrations/supabase/client";
 
 interface Props {
   id: string;
@@ -14,8 +15,9 @@ interface Props {
 }
 
 export function AudioCard({ id, title, url, duration, subtitle }: Props) {
-  const { playing, progress, toggle } = useAudioPlayer(id, url);
+  const { playing, progress, toggle: toggleInternal } = useAudioPlayer(id, url);
   const [fav, setFav] = useState(false);
+  const countedRef = useRef(false);
 
   useEffect(() => {
     setFav(isFavorite(id));
@@ -23,6 +25,17 @@ export function AudioCard({ id, title, url, duration, subtitle }: Props) {
     window.addEventListener("favorites:changed", onChange);
     return () => window.removeEventListener("favorites:changed", onChange);
   }, [id]);
+
+  const toggle = () => {
+    const wasPlaying = playing;
+    toggleInternal();
+    if (!wasPlaying && !countedRef.current) {
+      countedRef.current = true;
+      supabase.rpc("increment_audio_play", { audio_id: id }).then(({ error }) => {
+        if (error) countedRef.current = false;
+      });
+    }
+  };
 
   const share = async () => {
     try {

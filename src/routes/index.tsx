@@ -1,10 +1,11 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useQuery } from "@tanstack/react-query";
-import { ChevronRight, Sparkles } from "lucide-react";
+import { ChevronRight, Flame, Trophy } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { AppShell, PageHeader } from "@/components/AppShell";
 import { CharacterAvatar } from "@/components/CharacterAvatar";
 import { AudioCard } from "@/components/AudioCard";
+import { ThemeToggle } from "@/components/ThemeToggle";
 
 export const Route = createFileRoute("/")({
   head: () => ({
@@ -46,16 +47,40 @@ function HomePage() {
     },
   });
 
+  const ranking = useQuery({
+    queryKey: ["audios", "ranking"],
+    queryFn: async () => {
+      const { data, error } = await supabase
+        .from("audios")
+        .select("id, titulo, audio_url, duracao, play_count, personagens(nome)")
+        .order("play_count", { ascending: false })
+        .limit(5);
+      if (error) throw error;
+      return data;
+    },
+  });
+
+  const trending = useQuery({
+    queryKey: ["audios", "trending"],
+    queryFn: async () => {
+      const since = new Date(Date.now() - 7 * 24 * 60 * 60 * 1000).toISOString();
+      const { data, error } = await supabase
+        .from("audios")
+        .select("id, titulo, audio_url, duracao, personagem_id, last_played_at, personagens(nome)")
+        .gte("last_played_at", since)
+        .order("last_played_at", { ascending: false })
+        .limit(5);
+      if (error) throw error;
+      return data;
+    },
+  });
+
   return (
     <AppShell>
       <PageHeader
         title="Zapsons"
         subtitle="Áudios divertidos para mandar no Zap"
-        right={
-          <span className="flex h-10 w-10 items-center justify-center rounded-2xl bg-accent text-accent-foreground">
-            <Sparkles className="h-5 w-5" />
-          </span>
-        }
+        right={<ThemeToggle />}
       />
 
       {/* Personagens */}
@@ -94,6 +119,64 @@ function HomePage() {
           </div>
         )}
       </section>
+
+      {/* Ranking */}
+      {ranking.data && ranking.data.length > 0 && (
+        <section className="mt-6 px-5">
+          <div className="mb-3 flex items-center gap-2">
+            <span className="flex h-7 w-7 items-center justify-center rounded-xl bg-accent text-accent-foreground">
+              <Trophy className="h-4 w-4" />
+            </span>
+            <h2 className="text-lg font-semibold">Top 5 mais tocados</h2>
+          </div>
+          <div className="space-y-3">
+            {ranking.data.map((a, i) => (
+              <div key={a.id} className="relative">
+                <span className="absolute -left-1 -top-2 z-10 flex h-7 w-7 items-center justify-center rounded-full bg-primary text-xs font-bold text-primary-foreground shadow-[var(--shadow-soft)]">
+                  {i + 1}
+                </span>
+                <AudioCard
+                  id={a.id}
+                  title={a.titulo}
+                  url={a.audio_url}
+                  duration={a.duracao}
+                  subtitle={`${(a.personagens as { nome: string } | null)?.nome ?? ""} · ${a.play_count} plays`}
+                />
+              </div>
+            ))}
+          </div>
+        </section>
+      )}
+
+      {/* Trending */}
+      {trending.data && trending.data.length > 0 && (
+        <section className="mt-6 px-5">
+          <div className="mb-3 flex items-center gap-2">
+            <span className="flex h-7 w-7 items-center justify-center rounded-xl bg-destructive/15 text-destructive">
+              <Flame className="h-4 w-4" />
+            </span>
+            <h2 className="text-lg font-semibold">Em alta esta semana</h2>
+          </div>
+          <div className="-mx-5 flex gap-3 overflow-x-auto px-5 pb-2 no-scrollbar">
+            {trending.data.map((a) => (
+              <Link
+                key={a.id}
+                to="/personagem/$id"
+                params={{ id: a.personagem_id }}
+                className="press flex w-44 shrink-0 flex-col gap-2 rounded-3xl bg-card p-3 shadow-[var(--shadow-soft)]"
+              >
+                <div className="flex h-20 items-center justify-center rounded-2xl bg-gradient-to-br from-primary/20 to-accent/40">
+                  <Flame className="h-8 w-8 text-primary" />
+                </div>
+                <p className="line-clamp-1 text-sm font-semibold">{a.titulo}</p>
+                <p className="line-clamp-1 text-xs text-muted-foreground">
+                  {(a.personagens as { nome: string } | null)?.nome}
+                </p>
+              </Link>
+            ))}
+          </div>
+        </section>
+      )}
 
       {/* Recentes */}
       <section className="mt-6 px-5">
