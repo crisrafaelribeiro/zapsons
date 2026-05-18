@@ -162,7 +162,7 @@ function HomePage() {
               <Link
                 key={a.id}
                 to="/personagem/$id"
-                params={{ id: (a as { personagem_id?: string }).personagem_id ?? "" }}
+                params={{ id: a.personagem_id }}
                 className="press flex w-44 shrink-0 flex-col gap-2 rounded-3xl bg-card p-3 shadow-[var(--shadow-soft)]"
               >
                 <div className="flex h-20 items-center justify-center rounded-2xl bg-gradient-to-br from-primary/20 to-accent/40">
