@@ -66,7 +66,7 @@ function HomePage() {
       const since = new Date(Date.now() - 7 * 24 * 60 * 60 * 1000).toISOString();
       const { data, error } = await supabase
         .from("audios")
-        .select("id, titulo, audio_url, duracao, last_played_at, personagens(nome)")
+        .select("id, titulo, audio_url, duracao, personagem_id, last_played_at, personagens(nome)")
         .gte("last_played_at", since)
         .order("last_played_at", { ascending: false })
         .limit(5);
