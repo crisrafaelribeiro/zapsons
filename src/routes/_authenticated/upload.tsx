@@ -1,6 +1,6 @@
 import { createFileRoute, useNavigate } from "@tanstack/react-router";
 import { useQuery } from "@tanstack/react-query";
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { toast } from "sonner";
 import { Camera, Loader2, Mic, Music2, Pause, Play, Square, Upload, X } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
@@ -13,12 +13,13 @@ const ACCEPTED = ["audio/mpeg", "audio/mp3", "audio/wav", "audio/ogg", "audio/we
 const MAX_SIZE = 10 * 1024 * 1024; // 10 MB
 const MAX_IMG = 4 * 1024 * 1024;
 
-export const Route = createFileRoute("/upload")({
+export const Route = createFileRoute("/_authenticated/upload")({
   component: UploadPage,
 });
 
 function UploadPage() {
   const navigate = useNavigate();
+  const [userId, setUserId] = useState<string | null>(null);
   const [file, setFile] = useState<File | null>(null);
   const [duration, setDuration] = useState<number | null>(null);
   const [previewUrl, setPreviewUrl] = useState<string | null>(null);
@@ -32,6 +33,10 @@ function UploadPage() {
   const [playing, setPlaying] = useState(false);
   const audioRef = useRef<HTMLAudioElement | null>(null);
   const recorder = useRecorder();
+
+  useEffect(() => {
+    supabase.auth.getUser().then(({ data }) => setUserId(data.user?.id ?? null));
+  }, []);
 
   const personagens = useQuery({
     queryKey: ["personagens"],
@@ -123,13 +128,13 @@ function UploadPage() {
   };
 
   const criarPersonagem = async () => {
-    if (!novoNome.trim()) return;
+    if (!novoNome.trim() || !userId) return;
     setCriando(true);
     try {
       let imagem_url: string | null = null;
       if (novaFoto) {
         const ext = novaFoto.name.split(".").pop() || "jpg";
-        const path = `${crypto.randomUUID()}.${ext}`;
+        const path = `${userId}/${crypto.randomUUID()}.${ext}`;
         const { error: upErr } = await supabase.storage
           .from("personagens")
           .upload(path, novaFoto, { contentType: novaFoto.type, upsert: false });
@@ -138,7 +143,7 @@ function UploadPage() {
       }
       const { data, error } = await supabase
         .from("personagens")
-        .insert({ nome: novoNome.trim(), imagem_url })
+        .insert({ nome: novoNome.trim(), imagem_url, user_id: userId })
         .select()
         .single();
       if (error) throw error;
@@ -157,14 +162,14 @@ function UploadPage() {
   };
 
   const submit = async () => {
-    if (!file || !title.trim() || !personagemId) {
+    if (!file || !title.trim() || !personagemId || !userId) {
       toast.error("Preencha todos os campos");
       return;
     }
     setUploading(true);
     try {
       const ext = file.name.split(".").pop() || "mp3";
-      const path = `${personagemId}/${crypto.randomUUID()}.${ext}`;
+      const path = `${userId}/${personagemId}/${crypto.randomUUID()}.${ext}`;
       const { error: upErr } = await supabase.storage
         .from("audios")
         .upload(path, file, { contentType: file.type, upsert: false });
@@ -176,6 +181,7 @@ function UploadPage() {
         personagem_id: personagemId,
         audio_url: pub.publicUrl,
         duracao: duration,
+        user_id: userId,
       });
       if (dbErr) throw dbErr;
 
