@@ -7,7 +7,7 @@ import { AppShell, PageHeader } from "@/components/AppShell";
 import { AudioCard } from "@/components/AudioCard";
 import { getFavorites } from "@/lib/favorites";
 
-export const Route = createFileRoute("/favoritos")({
+export const Route = createFileRoute("/_authenticated/favoritos")({
   component: FavoritesPage,
 });
 

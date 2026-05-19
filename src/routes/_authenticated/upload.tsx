@@ -13,7 +13,7 @@ const ACCEPTED = ["audio/mpeg", "audio/mp3", "audio/wav", "audio/ogg", "audio/we
 const MAX_SIZE = 10 * 1024 * 1024; // 10 MB
 const MAX_IMG = 4 * 1024 * 1024;
 
-export const Route = createFileRoute("/upload")({
+export const Route = createFileRoute("/_authenticated/upload")({
   component: UploadPage,
 });
 

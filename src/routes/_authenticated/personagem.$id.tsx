@@ -6,7 +6,7 @@ import { AppShell } from "@/components/AppShell";
 import { AudioCard } from "@/components/AudioCard";
 import { CharacterAvatar } from "@/components/CharacterAvatar";
 
-export const Route = createFileRoute("/personagem/$id")({
+export const Route = createFileRoute("/_authenticated/personagem/$id")({
   component: CharacterPage,
 });
 
