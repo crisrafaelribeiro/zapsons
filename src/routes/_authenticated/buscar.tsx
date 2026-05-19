@@ -6,7 +6,7 @@ import { supabase } from "@/integrations/supabase/client";
 import { AppShell, PageHeader } from "@/components/AppShell";
 import { AudioCard } from "@/components/AudioCard";
 
-export const Route = createFileRoute("/buscar")({
+export const Route = createFileRoute("/_authenticated/buscar")({
   component: SearchPage,
 });
 
