@@ -6,6 +6,7 @@ import { AppShell, PageHeader } from "@/components/AppShell";
 import { CharacterAvatar } from "@/components/CharacterAvatar";
 import { AudioCard } from "@/components/AudioCard";
 import { ThemeToggle } from "@/components/ThemeToggle";
+import { LogoutButton } from "@/components/LogoutButton";
 
 export const Route = createFileRoute("/_authenticated/")({
   head: () => ({
@@ -80,7 +81,12 @@ function HomePage() {
       <PageHeader
         title="Zapsons"
         subtitle="Áudios divertidos para mandar no Zap"
-        right={<ThemeToggle />}
+        right={
+          <div className="flex items-center gap-2">
+            <ThemeToggle />
+            <LogoutButton />
+          </div>
+        }
       />
 
       {/* Personagens */}
