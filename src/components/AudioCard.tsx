@@ -1,10 +1,35 @@
-import { Heart, Pause, Play, Share2 } from "lucide-react";
+import { Heart, MoreVertical, Pause, Pencil, Play, Share2, Trash2 } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import { toast } from "sonner";
+import { useQueryClient } from "@tanstack/react-query";
 import { useAudioPlayer } from "@/hooks/use-audio-player";
 import { formatDuration } from "@/lib/format";
 import { isFavorite, toggleFavorite } from "@/lib/favorites";
 import { supabase } from "@/integrations/supabase/client";
+import { extractStoragePath, shareAudioFile } from "@/lib/share";
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuTrigger,
+} from "@/components/ui/dropdown-menu";
+import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+} from "@/components/ui/alert-dialog";
+import {
+  Dialog,
+  DialogContent,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+} from "@/components/ui/dialog";
 
 interface Props {
   id: string;
@@ -17,7 +42,12 @@ interface Props {
 export function AudioCard({ id, title, url, duration, subtitle }: Props) {
   const { playing, progress, toggle: toggleInternal } = useAudioPlayer(id, url);
   const [fav, setFav] = useState(false);
+  const [confirmDel, setConfirmDel] = useState(false);
+  const [editOpen, setEditOpen] = useState(false);
+  const [newTitle, setNewTitle] = useState(title);
+  const [busy, setBusy] = useState(false);
   const countedRef = useRef(false);
+  const qc = useQueryClient();
 
   useEffect(() => {
     setFav(isFavorite(id));
@@ -37,27 +67,50 @@ export function AudioCard({ id, title, url, duration, subtitle }: Props) {
     }
   };
 
-  const share = async () => {
-    try {
-      if (navigator.share) {
-        await navigator.share({
-          title,
-          text: `🔊 ${title}`,
-          url,
-        });
-      } else {
-        const wa = `https://wa.me/?text=${encodeURIComponent(`${title}\n${url}`)}`;
-        window.open(wa, "_blank");
-      }
-      toast.success("Compartilhado!");
-    } catch {
-      // user canceled
-    }
-  };
+  const share = () => shareAudioFile(url, title);
 
   const handleFav = () => {
     toggleFavorite(id);
     toast(fav ? "Removido dos favoritos" : "Adicionado aos favoritos");
+  };
+
+  const saveTitle = async () => {
+    if (!newTitle.trim() || newTitle === title) {
+      setEditOpen(false);
+      return;
+    }
+    setBusy(true);
+    const { error } = await supabase
+      .from("audios")
+      .update({ titulo: newTitle.trim() })
+      .eq("id", id);
+    setBusy(false);
+    if (error) return toast.error("Erro ao salvar");
+    toast.success("Áudio atualizado");
+    setEditOpen(false);
+    qc.invalidateQueries({ queryKey: ["audios"] });
+    qc.invalidateQueries({ queryKey: ["personagem"] });
+  };
+
+  const doDelete = async () => {
+    setBusy(true);
+    try {
+      const path = extractStoragePath(url, "audios");
+      if (path) {
+        await supabase.storage.from("audios").remove([path]);
+      }
+      const { error } = await supabase.from("audios").delete().eq("id", id);
+      if (error) throw error;
+      toast.success("Áudio excluído");
+      qc.invalidateQueries({ queryKey: ["audios"] });
+      qc.invalidateQueries({ queryKey: ["personagem"] });
+    } catch (e) {
+      console.error(e);
+      toast.error("Erro ao excluir");
+    } finally {
+      setBusy(false);
+      setConfirmDel(false);
+    }
   };
 
   return (
@@ -90,7 +143,7 @@ export function AudioCard({ id, title, url, duration, subtitle }: Props) {
 
         <button
           onClick={handleFav}
-          className="press flex h-10 w-10 items-center justify-center rounded-full text-muted-foreground hover:text-foreground"
+          className="press flex h-9 w-9 items-center justify-center rounded-full text-muted-foreground hover:text-foreground"
           aria-label="Favoritar"
         >
           <Heart className={`h-5 w-5 ${fav ? "fill-destructive text-destructive" : ""}`} />
@@ -98,12 +151,84 @@ export function AudioCard({ id, title, url, duration, subtitle }: Props) {
 
         <button
           onClick={share}
-          className="press flex h-10 w-10 items-center justify-center rounded-full bg-success/15 text-success"
-          aria-label="Compartilhar no WhatsApp"
+          className="press flex h-9 w-9 items-center justify-center rounded-full bg-success/15 text-success"
+          aria-label="Compartilhar"
         >
-          <Share2 className="h-5 w-5" />
+          <Share2 className="h-4 w-4" />
         </button>
+
+        <DropdownMenu>
+          <DropdownMenuTrigger asChild>
+            <button
+              className="press flex h-9 w-9 items-center justify-center rounded-full text-muted-foreground hover:text-foreground"
+              aria-label="Opções"
+            >
+              <MoreVertical className="h-5 w-5" />
+            </button>
+          </DropdownMenuTrigger>
+          <DropdownMenuContent align="end" className="w-44">
+            <DropdownMenuItem onClick={() => { setNewTitle(title); setEditOpen(true); }}>
+              <Pencil className="mr-2 h-4 w-4" /> Editar
+            </DropdownMenuItem>
+            <DropdownMenuItem
+              className="text-destructive focus:text-destructive"
+              onClick={() => setConfirmDel(true)}
+            >
+              <Trash2 className="mr-2 h-4 w-4" /> Excluir
+            </DropdownMenuItem>
+          </DropdownMenuContent>
+        </DropdownMenu>
       </div>
+
+      <Dialog open={editOpen} onOpenChange={setEditOpen}>
+        <DialogContent>
+          <DialogHeader>
+            <DialogTitle>Editar áudio</DialogTitle>
+          </DialogHeader>
+          <input
+            value={newTitle}
+            onChange={(e) => setNewTitle(e.target.value)}
+            className="w-full rounded-2xl bg-secondary px-4 py-3 text-base outline-none focus:ring-2 focus:ring-primary"
+            placeholder="Nome do áudio"
+          />
+          <DialogFooter>
+            <button
+              onClick={() => setEditOpen(false)}
+              className="press rounded-2xl bg-secondary px-4 py-2.5 text-sm font-medium"
+            >
+              Cancelar
+            </button>
+            <button
+              onClick={saveTitle}
+              disabled={busy}
+              className="press rounded-2xl bg-primary px-4 py-2.5 text-sm font-semibold text-primary-foreground disabled:opacity-60"
+            >
+              Salvar
+            </button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
+
+      <AlertDialog open={confirmDel} onOpenChange={setConfirmDel}>
+        <AlertDialogContent>
+          <AlertDialogHeader>
+            <AlertDialogTitle>Excluir áudio?</AlertDialogTitle>
+            <AlertDialogDescription>
+              Esta ação não pode ser desfeita. O arquivo será removido para sempre.
+            </AlertDialogDescription>
+          </AlertDialogHeader>
+          <AlertDialogFooter>
+            <AlertDialogCancel disabled={busy}>Cancelar</AlertDialogCancel>
+            <AlertDialogAction
+              onClick={doDelete}
+              disabled={busy}
+              className="bg-destructive text-destructive-foreground hover:bg-destructive/90"
+            >
+              Excluir
+            </AlertDialogAction>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
     </div>
   );
 }
