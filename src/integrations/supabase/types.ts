@@ -24,6 +24,7 @@ export type Database = {
           personagem_id: string
           play_count: number
           titulo: string
+          user_id: string
         }
         Insert: {
           audio_url: string
@@ -34,6 +35,7 @@ export type Database = {
           personagem_id: string
           play_count?: number
           titulo: string
+          user_id: string
         }
         Update: {
           audio_url?: string
@@ -44,6 +46,7 @@ export type Database = {
           personagem_id?: string
           play_count?: number
           titulo?: string
+          user_id?: string
         }
         Relationships: [
           {
@@ -61,18 +64,21 @@ export type Database = {
           id: string
           imagem_url: string | null
           nome: string
+          user_id: string
         }
         Insert: {
           created_at?: string
           id?: string
           imagem_url?: string | null
           nome: string
+          user_id: string
         }
         Update: {
           created_at?: string
           id?: string
           imagem_url?: string | null
           nome?: string
+          user_id?: string
         }
         Relationships: []
       }
