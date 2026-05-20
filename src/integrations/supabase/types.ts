@@ -16,37 +16,49 @@ export type Database = {
     Tables: {
       audios: {
         Row: {
+          ativo: boolean
           audio_url: string
           created_at: string
           duracao: number | null
           id: string
+          imagem_url: string | null
+          is_global: boolean
           last_played_at: string | null
           personagem_id: string
           play_count: number
+          tags: string[]
           titulo: string
-          user_id: string
+          user_id: string | null
         }
         Insert: {
+          ativo?: boolean
           audio_url: string
           created_at?: string
           duracao?: number | null
           id?: string
+          imagem_url?: string | null
+          is_global?: boolean
           last_played_at?: string | null
           personagem_id: string
           play_count?: number
+          tags?: string[]
           titulo: string
-          user_id: string
+          user_id?: string | null
         }
         Update: {
+          ativo?: boolean
           audio_url?: string
           created_at?: string
           duracao?: number | null
           id?: string
+          imagem_url?: string | null
+          is_global?: boolean
           last_played_at?: string | null
           personagem_id?: string
           play_count?: number
+          tags?: string[]
           titulo?: string
-          user_id?: string
+          user_id?: string | null
         }
         Relationships: [
           {
@@ -60,24 +72,60 @@ export type Database = {
       }
       personagens: {
         Row: {
+          ativo: boolean
           created_at: string
+          descricao: string | null
           id: string
           imagem_url: string | null
+          is_global: boolean
           nome: string
+          ordem: number
+          tags: string[]
+          user_id: string | null
+        }
+        Insert: {
+          ativo?: boolean
+          created_at?: string
+          descricao?: string | null
+          id?: string
+          imagem_url?: string | null
+          is_global?: boolean
+          nome: string
+          ordem?: number
+          tags?: string[]
+          user_id?: string | null
+        }
+        Update: {
+          ativo?: boolean
+          created_at?: string
+          descricao?: string | null
+          id?: string
+          imagem_url?: string | null
+          is_global?: boolean
+          nome?: string
+          ordem?: number
+          tags?: string[]
+          user_id?: string | null
+        }
+        Relationships: []
+      }
+      user_roles: {
+        Row: {
+          created_at: string
+          id: string
+          role: Database["public"]["Enums"]["app_role"]
           user_id: string
         }
         Insert: {
           created_at?: string
           id?: string
-          imagem_url?: string | null
-          nome: string
+          role: Database["public"]["Enums"]["app_role"]
           user_id: string
         }
         Update: {
           created_at?: string
           id?: string
-          imagem_url?: string | null
-          nome?: string
+          role?: Database["public"]["Enums"]["app_role"]
           user_id?: string
         }
         Relationships: []
@@ -87,10 +135,18 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
+      claim_admin_if_none: { Args: never; Returns: boolean }
+      has_role: {
+        Args: {
+          _role: Database["public"]["Enums"]["app_role"]
+          _user_id: string
+        }
+        Returns: boolean
+      }
       increment_audio_play: { Args: { audio_id: string }; Returns: undefined }
     }
     Enums: {
-      [_ in never]: never
+      app_role: "admin" | "user"
     }
     CompositeTypes: {
       [_ in never]: never
@@ -217,6 +273,8 @@ export type CompositeTypes<
 
 export const Constants = {
   public: {
-    Enums: {},
+    Enums: {
+      app_role: ["admin", "user"],
+    },
   },
 } as const

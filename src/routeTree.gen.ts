@@ -15,7 +15,11 @@ import { Route as AuthenticatedIndexRouteImport } from './routes/_authenticated/
 import { Route as AuthenticatedUploadRouteImport } from './routes/_authenticated/upload'
 import { Route as AuthenticatedFavoritosRouteImport } from './routes/_authenticated/favoritos'
 import { Route as AuthenticatedBuscarRouteImport } from './routes/_authenticated/buscar'
+import { Route as AuthenticatedAdminRouteImport } from './routes/_authenticated/admin'
+import { Route as AuthenticatedAdminIndexRouteImport } from './routes/_authenticated/admin.index'
 import { Route as AuthenticatedPersonagemIdRouteImport } from './routes/_authenticated/personagem.$id'
+import { Route as AuthenticatedAdminSonsRouteImport } from './routes/_authenticated/admin.sons'
+import { Route as AuthenticatedAdminCategoriasRouteImport } from './routes/_authenticated/admin.categorias'
 
 const LoginRoute = LoginRouteImport.update({
   id: '/login',
@@ -46,20 +50,45 @@ const AuthenticatedBuscarRoute = AuthenticatedBuscarRouteImport.update({
   path: '/buscar',
   getParentRoute: () => AuthenticatedRoute,
 } as any)
+const AuthenticatedAdminRoute = AuthenticatedAdminRouteImport.update({
+  id: '/admin',
+  path: '/admin',
+  getParentRoute: () => AuthenticatedRoute,
+} as any)
+const AuthenticatedAdminIndexRoute = AuthenticatedAdminIndexRouteImport.update({
+  id: '/',
+  path: '/',
+  getParentRoute: () => AuthenticatedAdminRoute,
+} as any)
 const AuthenticatedPersonagemIdRoute =
   AuthenticatedPersonagemIdRouteImport.update({
     id: '/personagem/$id',
     path: '/personagem/$id',
     getParentRoute: () => AuthenticatedRoute,
   } as any)
+const AuthenticatedAdminSonsRoute = AuthenticatedAdminSonsRouteImport.update({
+  id: '/sons',
+  path: '/sons',
+  getParentRoute: () => AuthenticatedAdminRoute,
+} as any)
+const AuthenticatedAdminCategoriasRoute =
+  AuthenticatedAdminCategoriasRouteImport.update({
+    id: '/categorias',
+    path: '/categorias',
+    getParentRoute: () => AuthenticatedAdminRoute,
+  } as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof AuthenticatedIndexRoute
   '/login': typeof LoginRoute
+  '/admin': typeof AuthenticatedAdminRouteWithChildren
   '/buscar': typeof AuthenticatedBuscarRoute
   '/favoritos': typeof AuthenticatedFavoritosRoute
   '/upload': typeof AuthenticatedUploadRoute
+  '/admin/categorias': typeof AuthenticatedAdminCategoriasRoute
+  '/admin/sons': typeof AuthenticatedAdminSonsRoute
   '/personagem/$id': typeof AuthenticatedPersonagemIdRoute
+  '/admin/': typeof AuthenticatedAdminIndexRoute
 }
 export interface FileRoutesByTo {
   '/login': typeof LoginRoute
@@ -67,38 +96,62 @@ export interface FileRoutesByTo {
   '/favoritos': typeof AuthenticatedFavoritosRoute
   '/upload': typeof AuthenticatedUploadRoute
   '/': typeof AuthenticatedIndexRoute
+  '/admin/categorias': typeof AuthenticatedAdminCategoriasRoute
+  '/admin/sons': typeof AuthenticatedAdminSonsRoute
   '/personagem/$id': typeof AuthenticatedPersonagemIdRoute
+  '/admin': typeof AuthenticatedAdminIndexRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/_authenticated': typeof AuthenticatedRouteWithChildren
   '/login': typeof LoginRoute
+  '/_authenticated/admin': typeof AuthenticatedAdminRouteWithChildren
   '/_authenticated/buscar': typeof AuthenticatedBuscarRoute
   '/_authenticated/favoritos': typeof AuthenticatedFavoritosRoute
   '/_authenticated/upload': typeof AuthenticatedUploadRoute
   '/_authenticated/': typeof AuthenticatedIndexRoute
+  '/_authenticated/admin/categorias': typeof AuthenticatedAdminCategoriasRoute
+  '/_authenticated/admin/sons': typeof AuthenticatedAdminSonsRoute
   '/_authenticated/personagem/$id': typeof AuthenticatedPersonagemIdRoute
+  '/_authenticated/admin/': typeof AuthenticatedAdminIndexRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
   fullPaths:
     | '/'
     | '/login'
+    | '/admin'
     | '/buscar'
     | '/favoritos'
     | '/upload'
+    | '/admin/categorias'
+    | '/admin/sons'
     | '/personagem/$id'
+    | '/admin/'
   fileRoutesByTo: FileRoutesByTo
-  to: '/login' | '/buscar' | '/favoritos' | '/upload' | '/' | '/personagem/$id'
+  to:
+    | '/login'
+    | '/buscar'
+    | '/favoritos'
+    | '/upload'
+    | '/'
+    | '/admin/categorias'
+    | '/admin/sons'
+    | '/personagem/$id'
+    | '/admin'
   id:
     | '__root__'
     | '/_authenticated'
     | '/login'
+    | '/_authenticated/admin'
     | '/_authenticated/buscar'
     | '/_authenticated/favoritos'
     | '/_authenticated/upload'
     | '/_authenticated/'
+    | '/_authenticated/admin/categorias'
+    | '/_authenticated/admin/sons'
     | '/_authenticated/personagem/$id'
+    | '/_authenticated/admin/'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
@@ -150,6 +203,20 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedBuscarRouteImport
       parentRoute: typeof AuthenticatedRoute
     }
+    '/_authenticated/admin': {
+      id: '/_authenticated/admin'
+      path: '/admin'
+      fullPath: '/admin'
+      preLoaderRoute: typeof AuthenticatedAdminRouteImport
+      parentRoute: typeof AuthenticatedRoute
+    }
+    '/_authenticated/admin/': {
+      id: '/_authenticated/admin/'
+      path: '/'
+      fullPath: '/admin/'
+      preLoaderRoute: typeof AuthenticatedAdminIndexRouteImport
+      parentRoute: typeof AuthenticatedAdminRoute
+    }
     '/_authenticated/personagem/$id': {
       id: '/_authenticated/personagem/$id'
       path: '/personagem/$id'
@@ -157,10 +224,40 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedPersonagemIdRouteImport
       parentRoute: typeof AuthenticatedRoute
     }
+    '/_authenticated/admin/sons': {
+      id: '/_authenticated/admin/sons'
+      path: '/sons'
+      fullPath: '/admin/sons'
+      preLoaderRoute: typeof AuthenticatedAdminSonsRouteImport
+      parentRoute: typeof AuthenticatedAdminRoute
+    }
+    '/_authenticated/admin/categorias': {
+      id: '/_authenticated/admin/categorias'
+      path: '/categorias'
+      fullPath: '/admin/categorias'
+      preLoaderRoute: typeof AuthenticatedAdminCategoriasRouteImport
+      parentRoute: typeof AuthenticatedAdminRoute
+    }
   }
 }
 
+interface AuthenticatedAdminRouteChildren {
+  AuthenticatedAdminCategoriasRoute: typeof AuthenticatedAdminCategoriasRoute
+  AuthenticatedAdminSonsRoute: typeof AuthenticatedAdminSonsRoute
+  AuthenticatedAdminIndexRoute: typeof AuthenticatedAdminIndexRoute
+}
+
+const AuthenticatedAdminRouteChildren: AuthenticatedAdminRouteChildren = {
+  AuthenticatedAdminCategoriasRoute: AuthenticatedAdminCategoriasRoute,
+  AuthenticatedAdminSonsRoute: AuthenticatedAdminSonsRoute,
+  AuthenticatedAdminIndexRoute: AuthenticatedAdminIndexRoute,
+}
+
+const AuthenticatedAdminRouteWithChildren =
+  AuthenticatedAdminRoute._addFileChildren(AuthenticatedAdminRouteChildren)
+
 interface AuthenticatedRouteChildren {
+  AuthenticatedAdminRoute: typeof AuthenticatedAdminRouteWithChildren
   AuthenticatedBuscarRoute: typeof AuthenticatedBuscarRoute
   AuthenticatedFavoritosRoute: typeof AuthenticatedFavoritosRoute
   AuthenticatedUploadRoute: typeof AuthenticatedUploadRoute
@@ -169,6 +266,7 @@ interface AuthenticatedRouteChildren {
 }
 
 const AuthenticatedRouteChildren: AuthenticatedRouteChildren = {
+  AuthenticatedAdminRoute: AuthenticatedAdminRouteWithChildren,
   AuthenticatedBuscarRoute: AuthenticatedBuscarRoute,
   AuthenticatedFavoritosRoute: AuthenticatedFavoritosRoute,
   AuthenticatedUploadRoute: AuthenticatedUploadRoute,

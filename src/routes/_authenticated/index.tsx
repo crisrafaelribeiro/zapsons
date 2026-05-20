@@ -1,12 +1,13 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useQuery } from "@tanstack/react-query";
-import { ChevronRight, Flame, Trophy } from "lucide-react";
+import { ChevronRight, Flame, ShieldCheck, Trophy } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { AppShell, PageHeader } from "@/components/AppShell";
 import { CharacterAvatar } from "@/components/CharacterAvatar";
 import { AudioCard } from "@/components/AudioCard";
 import { ThemeToggle } from "@/components/ThemeToggle";
 import { LogoutButton } from "@/components/LogoutButton";
+import { useIsAdmin } from "@/hooks/use-is-admin";
 
 export const Route = createFileRoute("/_authenticated/")({
   head: () => ({
@@ -23,6 +24,7 @@ export const Route = createFileRoute("/_authenticated/")({
 });
 
 function HomePage() {
+  const { isAdmin } = useIsAdmin();
   const personagens = useQuery({
     queryKey: ["personagens"],
     queryFn: async () => {
@@ -83,6 +85,15 @@ function HomePage() {
         subtitle="Áudios divertidos para mandar no Zap"
         right={
           <div className="flex items-center gap-2">
+            {isAdmin && (
+              <Link
+                to="/admin"
+                className="press flex h-9 w-9 items-center justify-center rounded-full bg-accent text-accent-foreground"
+                aria-label="Admin"
+              >
+                <ShieldCheck className="h-4 w-4" />
+              </Link>
+            )}
             <ThemeToggle />
             <LogoutButton />
           </div>
