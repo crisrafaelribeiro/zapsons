@@ -1,11 +1,17 @@
 import { Link, Outlet, useRouterState } from "@tanstack/react-router";
 import { ArrowLeft, FolderOpen, Music2, ShieldCheck } from "lucide-react";
 
-const links = [
+type AdminLink = {
+  to: "/admin" | "/admin/categorias" | "/admin/sons";
+  label: string;
+  icon: typeof ShieldCheck;
+  exact?: boolean;
+};
+const links: AdminLink[] = [
   { to: "/admin", label: "Visão geral", icon: ShieldCheck, exact: true },
   { to: "/admin/categorias", label: "Categorias", icon: FolderOpen },
   { to: "/admin/sons", label: "Sons", icon: Music2 },
-] as const;
+];
 
 export function AdminShell() {
   const path = useRouterState({ select: (s) => s.location.pathname });
