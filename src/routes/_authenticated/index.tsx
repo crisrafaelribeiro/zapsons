@@ -24,6 +24,7 @@ export const Route = createFileRoute("/_authenticated/")({
 });
 
 function HomePage() {
+  const { isAdmin } = useIsAdmin();
   const personagens = useQuery({
     queryKey: ["personagens"],
     queryFn: async () => {
@@ -84,6 +85,15 @@ function HomePage() {
         subtitle="Áudios divertidos para mandar no Zap"
         right={
           <div className="flex items-center gap-2">
+            {isAdmin && (
+              <Link
+                to="/admin"
+                className="press flex h-9 w-9 items-center justify-center rounded-full bg-accent text-accent-foreground"
+                aria-label="Admin"
+              >
+                <ShieldCheck className="h-4 w-4" />
+              </Link>
+            )}
             <ThemeToggle />
             <LogoutButton />
           </div>
