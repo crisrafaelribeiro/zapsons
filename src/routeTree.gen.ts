@@ -18,6 +18,8 @@ import { Route as AuthenticatedBuscarRouteImport } from './routes/_authenticated
 import { Route as AuthenticatedAdminRouteImport } from './routes/_authenticated/admin'
 import { Route as AuthenticatedAdminIndexRouteImport } from './routes/_authenticated/admin.index'
 import { Route as AuthenticatedPersonagemIdRouteImport } from './routes/_authenticated/personagem.$id'
+import { Route as AuthenticatedAdminSonsRouteImport } from './routes/_authenticated/admin.sons'
+import { Route as AuthenticatedAdminCategoriasRouteImport } from './routes/_authenticated/admin.categorias'
 
 const LoginRoute = LoginRouteImport.update({
   id: '/login',
@@ -64,6 +66,17 @@ const AuthenticatedPersonagemIdRoute =
     path: '/personagem/$id',
     getParentRoute: () => AuthenticatedRoute,
   } as any)
+const AuthenticatedAdminSonsRoute = AuthenticatedAdminSonsRouteImport.update({
+  id: '/sons',
+  path: '/sons',
+  getParentRoute: () => AuthenticatedAdminRoute,
+} as any)
+const AuthenticatedAdminCategoriasRoute =
+  AuthenticatedAdminCategoriasRouteImport.update({
+    id: '/categorias',
+    path: '/categorias',
+    getParentRoute: () => AuthenticatedAdminRoute,
+  } as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof AuthenticatedIndexRoute
@@ -72,6 +85,8 @@ export interface FileRoutesByFullPath {
   '/buscar': typeof AuthenticatedBuscarRoute
   '/favoritos': typeof AuthenticatedFavoritosRoute
   '/upload': typeof AuthenticatedUploadRoute
+  '/admin/categorias': typeof AuthenticatedAdminCategoriasRoute
+  '/admin/sons': typeof AuthenticatedAdminSonsRoute
   '/personagem/$id': typeof AuthenticatedPersonagemIdRoute
   '/admin/': typeof AuthenticatedAdminIndexRoute
 }
@@ -81,6 +96,8 @@ export interface FileRoutesByTo {
   '/favoritos': typeof AuthenticatedFavoritosRoute
   '/upload': typeof AuthenticatedUploadRoute
   '/': typeof AuthenticatedIndexRoute
+  '/admin/categorias': typeof AuthenticatedAdminCategoriasRoute
+  '/admin/sons': typeof AuthenticatedAdminSonsRoute
   '/personagem/$id': typeof AuthenticatedPersonagemIdRoute
   '/admin': typeof AuthenticatedAdminIndexRoute
 }
@@ -93,6 +110,8 @@ export interface FileRoutesById {
   '/_authenticated/favoritos': typeof AuthenticatedFavoritosRoute
   '/_authenticated/upload': typeof AuthenticatedUploadRoute
   '/_authenticated/': typeof AuthenticatedIndexRoute
+  '/_authenticated/admin/categorias': typeof AuthenticatedAdminCategoriasRoute
+  '/_authenticated/admin/sons': typeof AuthenticatedAdminSonsRoute
   '/_authenticated/personagem/$id': typeof AuthenticatedPersonagemIdRoute
   '/_authenticated/admin/': typeof AuthenticatedAdminIndexRoute
 }
@@ -105,6 +124,8 @@ export interface FileRouteTypes {
     | '/buscar'
     | '/favoritos'
     | '/upload'
+    | '/admin/categorias'
+    | '/admin/sons'
     | '/personagem/$id'
     | '/admin/'
   fileRoutesByTo: FileRoutesByTo
@@ -114,6 +135,8 @@ export interface FileRouteTypes {
     | '/favoritos'
     | '/upload'
     | '/'
+    | '/admin/categorias'
+    | '/admin/sons'
     | '/personagem/$id'
     | '/admin'
   id:
@@ -125,6 +148,8 @@ export interface FileRouteTypes {
     | '/_authenticated/favoritos'
     | '/_authenticated/upload'
     | '/_authenticated/'
+    | '/_authenticated/admin/categorias'
+    | '/_authenticated/admin/sons'
     | '/_authenticated/personagem/$id'
     | '/_authenticated/admin/'
   fileRoutesById: FileRoutesById
@@ -199,14 +224,32 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedPersonagemIdRouteImport
       parentRoute: typeof AuthenticatedRoute
     }
+    '/_authenticated/admin/sons': {
+      id: '/_authenticated/admin/sons'
+      path: '/sons'
+      fullPath: '/admin/sons'
+      preLoaderRoute: typeof AuthenticatedAdminSonsRouteImport
+      parentRoute: typeof AuthenticatedAdminRoute
+    }
+    '/_authenticated/admin/categorias': {
+      id: '/_authenticated/admin/categorias'
+      path: '/categorias'
+      fullPath: '/admin/categorias'
+      preLoaderRoute: typeof AuthenticatedAdminCategoriasRouteImport
+      parentRoute: typeof AuthenticatedAdminRoute
+    }
   }
 }
 
 interface AuthenticatedAdminRouteChildren {
+  AuthenticatedAdminCategoriasRoute: typeof AuthenticatedAdminCategoriasRoute
+  AuthenticatedAdminSonsRoute: typeof AuthenticatedAdminSonsRoute
   AuthenticatedAdminIndexRoute: typeof AuthenticatedAdminIndexRoute
 }
 
 const AuthenticatedAdminRouteChildren: AuthenticatedAdminRouteChildren = {
+  AuthenticatedAdminCategoriasRoute: AuthenticatedAdminCategoriasRoute,
+  AuthenticatedAdminSonsRoute: AuthenticatedAdminSonsRoute,
   AuthenticatedAdminIndexRoute: AuthenticatedAdminIndexRoute,
 }
 
@@ -242,3 +285,13 @@ const rootRouteChildren: RootRouteChildren = {
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)
   ._addFileTypes<FileRouteTypes>()
+
+import type { getRouter } from './router.tsx'
+import type { startInstance } from './start.ts'
+declare module '@tanstack/react-start' {
+  interface Register {
+    ssr: true
+    router: Awaited<ReturnType<typeof getRouter>>
+    config: Awaited<ReturnType<typeof startInstance.getOptions>>
+  }
+}
