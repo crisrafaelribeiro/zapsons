@@ -6,7 +6,7 @@ import { AppShell, PageHeader } from "@/components/AppShell";
 import { CharacterAvatar } from "@/components/CharacterAvatar";
 import { AudioCard } from "@/components/AudioCard";
 import { ThemeToggle } from "@/components/ThemeToggle";
-import { LogoutButton } from "@/components/LogoutButton";
+import { UserBadge } from "@/components/UserBadge";
 import { useIsAdmin } from "@/hooks/use-is-admin";
 
 export const Route = createFileRoute("/_authenticated/")({
