@@ -112,6 +112,20 @@ function LoginPage() {
         Continuar com Google
       </button>
 
+      <button
+        type="button"
+        onClick={apple}
+        disabled={appleLoading}
+        className="press mb-4 flex w-full items-center justify-center gap-3 rounded-2xl bg-black py-3.5 font-semibold text-white shadow-[var(--shadow-soft)] disabled:opacity-60"
+      >
+        {appleLoading ? (
+          <Loader2 className="h-5 w-5 animate-spin" />
+        ) : (
+          <AppleIcon />
+        )}
+        Continuar com Apple
+      </button>
+
       <div className="my-4 flex items-center gap-3 text-xs text-muted-foreground">
         <span className="h-px flex-1 bg-border" />
         ou e-mail
