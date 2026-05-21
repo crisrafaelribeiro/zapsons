@@ -7,6 +7,7 @@ import { CharacterAvatar } from "@/components/CharacterAvatar";
 import { AudioCard } from "@/components/AudioCard";
 import { ThemeToggle } from "@/components/ThemeToggle";
 import { LogoutButton } from "@/components/LogoutButton";
+import { UserBadge } from "@/components/UserBadge";
 import { useIsAdmin } from "@/hooks/use-is-admin";
 
 export const Route = createFileRoute("/_authenticated/")({
@@ -85,6 +86,7 @@ function HomePage() {
         subtitle="Áudios dos brusques pra mandar no Zap"
         right={
           <div className="flex items-center gap-2">
+            <UserBadge />
             {isAdmin && (
               <Link
                 to="/admin"
