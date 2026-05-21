@@ -12,7 +12,7 @@ import { useIsAdmin } from "@/hooks/use-is-admin";
 export const Route = createFileRoute("/_authenticated/")({
   head: () => ({
     meta: [
-      { title: "ZapSons — áudios divertidos para WhatsApp" },
+      { title: "ZapSons — áudios dos brusques para WhatsApp" },
       {
         name: "description",
         content:
@@ -82,7 +82,7 @@ function HomePage() {
     <AppShell>
       <PageHeader
         title="ZapSons"
-        subtitle="Áudios divertidos para mandar no Zap"
+        subtitle="Áudios dos brusques pra mandar no Zap"
         right={
           <div className="flex items-center gap-2">
             {isAdmin && (
