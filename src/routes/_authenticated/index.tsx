@@ -86,6 +86,7 @@ function HomePage() {
         subtitle="Áudios dos brusques pra mandar no Zap"
         right={
           <div className="flex items-center gap-2">
+            <UserBadge />
             {isAdmin && (
               <Link
                 to="/admin"
