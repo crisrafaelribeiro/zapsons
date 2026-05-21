@@ -74,7 +74,7 @@ function LoginPage() {
   return (
     <div className="mx-auto flex min-h-screen max-w-md flex-col justify-center bg-background px-6 py-10">
       <div className="mb-8 text-center">
-        <h1 className="text-4xl font-bold tracking-tight">Zapsons</h1>
+        <h1 className="text-4xl font-bold tracking-tight">Brusques</h1>
         <p className="mt-2 text-sm text-muted-foreground">
           Seus áudios divertidos, só seus.
         </p>
