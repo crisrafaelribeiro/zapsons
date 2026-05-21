@@ -28,6 +28,7 @@ function LoginPage() {
   const [password, setPassword] = useState("");
   const [loading, setLoading] = useState(false);
   const [googleLoading, setGoogleLoading] = useState(false);
+  const [appleLoading, setAppleLoading] = useState(false);
 
   const submit = async (e: FormEvent) => {
     e.preventDefault();
@@ -71,6 +72,23 @@ function LoginPage() {
     }
   };
 
+  const apple = async () => {
+    setAppleLoading(true);
+    try {
+      const result = await lovable.auth.signInWithOAuth("apple", {
+        redirect_uri: window.location.origin,
+      });
+      if (result.error) {
+        toast.error("Falha no login com Apple");
+        return;
+      }
+      if (result.redirected) return;
+      navigate({ to: search.redirect || "/" });
+    } finally {
+      setAppleLoading(false);
+    }
+  };
+
   return (
     <div className="mx-auto flex min-h-screen max-w-md flex-col justify-center bg-background px-6 py-10">
       <div className="mb-8 text-center">
@@ -92,6 +110,20 @@ function LoginPage() {
           <GoogleIcon />
         )}
         Continuar com Google
+      </button>
+
+      <button
+        type="button"
+        onClick={apple}
+        disabled={appleLoading}
+        className="press mb-4 flex w-full items-center justify-center gap-3 rounded-2xl bg-black py-3.5 font-semibold text-white shadow-[var(--shadow-soft)] disabled:opacity-60"
+      >
+        {appleLoading ? (
+          <Loader2 className="h-5 w-5 animate-spin" />
+        ) : (
+          <AppleIcon />
+        )}
+        Continuar com Apple
       </button>
 
       <div className="my-4 flex items-center gap-3 text-xs text-muted-foreground">
@@ -166,6 +198,14 @@ function GoogleIcon() {
         fill="#EA4335"
         d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.07l3.66 2.83C6.71 7.31 9.14 5.38 12 5.38z"
       />
+    </svg>
+  );
+}
+
+function AppleIcon() {
+  return (
+    <svg viewBox="0 0 24 24" className="h-5 w-5" fill="currentColor" aria-hidden>
+      <path d="M16.365 1.43c0 1.14-.46 2.22-1.21 3.01-.8.85-2.1 1.51-3.19 1.42-.13-1.11.43-2.27 1.16-3.04.82-.86 2.24-1.5 3.24-1.39zM20.5 17.06c-.57 1.31-.84 1.9-1.57 3.06-1.02 1.62-2.46 3.64-4.24 3.66-1.58.01-1.99-1.03-4.14-1.02-2.15.01-2.6 1.04-4.18 1.03-1.78-.01-3.14-1.83-4.16-3.45-2.84-4.53-3.14-9.84-1.39-12.67 1.24-2.01 3.2-3.19 5.04-3.19 1.87 0 3.05 1.03 4.6 1.03 1.5 0 2.42-1.03 4.59-1.03 1.64 0 3.38.89 4.62 2.43-4.06 2.22-3.4 8.02.83 10.15z" />
     </svg>
   );
 }
