@@ -72,6 +72,23 @@ function LoginPage() {
     }
   };
 
+  const apple = async () => {
+    setAppleLoading(true);
+    try {
+      const result = await lovable.auth.signInWithOAuth("apple", {
+        redirect_uri: window.location.origin,
+      });
+      if (result.error) {
+        toast.error("Falha no login com Apple");
+        return;
+      }
+      if (result.redirected) return;
+      navigate({ to: search.redirect || "/" });
+    } finally {
+      setAppleLoading(false);
+    }
+  };
+
   return (
     <div className="mx-auto flex min-h-screen max-w-md flex-col justify-center bg-background px-6 py-10">
       <div className="mb-8 text-center">
