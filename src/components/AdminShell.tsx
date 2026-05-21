@@ -9,7 +9,7 @@ type AdminLink = {
 };
 const links: AdminLink[] = [
   { to: "/admin", label: "Visão geral", icon: ShieldCheck, exact: true },
-  { to: "/admin/categorias", label: "Categorias", icon: FolderOpen },
+  { to: "/admin/categorias", label: "Brusques", icon: FolderOpen },
   { to: "/admin/sons", label: "Sons", icon: Music2 },
 ];
 
