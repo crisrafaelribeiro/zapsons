@@ -95,7 +95,7 @@ function HomePage() {
               </Link>
             )}
             <ThemeToggle />
-            <LogoutButton />
+            <UserBadge />
           </div>
         }
       />
