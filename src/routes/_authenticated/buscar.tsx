@@ -39,7 +39,7 @@ function SearchPage() {
 
   return (
     <AppShell>
-      <PageHeader title="Buscar" subtitle="Encontre áudios e personagens" />
+      <PageHeader title="Buscar" subtitle="Encontre áudios e brusques" />
       <div className="px-5">
         <div className="flex items-center gap-2 rounded-2xl bg-secondary px-4 py-3">
           <Search className="h-5 w-5 text-muted-foreground" />

@@ -100,10 +100,10 @@ function HomePage() {
         }
       />
 
-      {/* Personagens */}
+      {/* Brusques */}
       <section className="px-5">
         <div className="mb-2 flex items-baseline justify-between">
-          <h2 className="text-lg font-semibold">Personagens</h2>
+          <h2 className="text-lg font-semibold">Brusques 🤪</h2>
           <span className="text-xs text-muted-foreground">
             {personagens.data?.length ?? 0} no catálogo
           </span>
