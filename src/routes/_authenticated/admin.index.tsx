@@ -40,7 +40,7 @@ function AdminOverview() {
         >
           <FolderOpen className="h-5 w-5 text-primary" />
           <p className="mt-3 text-2xl font-bold">{stats.data?.cats ?? 0}</p>
-          <p className="text-xs text-muted-foreground">Categorias globais</p>
+          <p className="text-xs text-muted-foreground">Brusques globais</p>
         </Link>
         <Link
           to="/admin/sons"

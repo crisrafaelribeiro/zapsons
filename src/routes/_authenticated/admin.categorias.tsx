@@ -127,7 +127,7 @@ function AdminCategorias() {
         <input
           value={q}
           onChange={(e) => setQ(e.target.value)}
-          placeholder="Buscar categoria..."
+          placeholder="Buscar brusque..."
           className="w-full rounded-2xl bg-card px-4 py-2.5 text-sm outline-none ring-1 ring-border focus:ring-2 focus:ring-primary sm:max-w-xs"
         />
         <button
@@ -137,7 +137,7 @@ function AdminCategorias() {
           }}
           className="press inline-flex items-center justify-center gap-2 rounded-2xl bg-primary px-4 py-2.5 text-sm font-semibold text-primary-foreground"
         >
-          <Plus className="h-4 w-4" /> Nova categoria
+          <Plus className="h-4 w-4" /> Novo brusque
         </button>
       </div>
 
@@ -148,7 +148,7 @@ function AdminCategorias() {
           </div>
         ) : filtered.length === 0 ? (
           <div className="p-10 text-center text-sm text-muted-foreground">
-            Nenhuma categoria.
+            Nenhum brusque.
           </div>
         ) : (
           <ul className="divide-y divide-border">
@@ -221,9 +221,9 @@ function AdminCategorias() {
       <AlertDialog open={!!delId} onOpenChange={(o) => !o && setDelId(null)}>
         <AlertDialogContent>
           <AlertDialogHeader>
-            <AlertDialogTitle>Excluir categoria?</AlertDialogTitle>
+            <AlertDialogTitle>Excluir brusque?</AlertDialogTitle>
             <AlertDialogDescription>
-              Todos os áudios globais desta categoria também serão removidos.
+              Todos os áudios globais deste brusque também serão removidos.
             </AlertDialogDescription>
           </AlertDialogHeader>
           <AlertDialogFooter>
@@ -321,7 +321,7 @@ function CategoriaForm({
         });
         if (error) throw error;
       }
-      toast.success(editing ? "Categoria atualizada" : "Categoria criada");
+      toast.success(editing ? "Brusque atualizado" : "Brusque criado");
       onSaved();
       reset();
       onOpenChange(false);
@@ -343,7 +343,7 @@ function CategoriaForm({
     >
       <DialogContent>
         <DialogHeader>
-          <DialogTitle>{editing ? "Editar categoria" : "Nova categoria"}</DialogTitle>
+          <DialogTitle>{editing ? "Editar brusque" : "Novo brusque"}</DialogTitle>
         </DialogHeader>
         <div className="space-y-3">
           <div className="flex items-center gap-3">
